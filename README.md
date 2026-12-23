@@ -32,3 +32,5 @@ To update the icon, replace `assets/logo.png` with a new square image (1024x1024
 flutter pub get
 dart run flutter_launcher_icons
 ```
+
+The Android notification small icon (`android/app/src/main/res/drawable-*/ic_notification.png`) is a separate, committed white-on-transparent silhouette of the logo, because Android ignores color in that icon. It is not regenerated automatically, so update it by hand if the logo changes.
