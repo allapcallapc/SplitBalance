@@ -45,8 +45,10 @@ app.*.map.json
 
 # App icons are generated from assets/logo.png by flutter_launcher_icons
 # (see pubspec.yaml and README.md) - not committed, run
-# `dart run flutter_launcher_icons` locally to (re)generate them.
+# `dart run flutter_launcher_icons` locally to (re)generate them. The
+# notification icon comes from `dart run tool/generate_notification_icon.dart`.
 /android/app/src/main/res/mipmap-*/ic_launcher.png
+/android/app/src/main/res/drawable-*/ic_notification.png
 /web/icons/
 /web/favicon.png
 

@@ -1,11 +1,12 @@
 name: 'Generate app icons'
 description: >-
   Regenerates launcher/PWA icons from assets/logo.png via
-  flutter_launcher_icons. Those generated files are gitignored rather than
-  committed, so every workflow that builds the app - or an Android debug
+  flutter_launcher_icons, and the Android notification icon via
+  tool/generate_notification_icon.dart. Those generated files are gitignored
+  rather than committed, so every workflow that builds the app - or an Android debug
   build for coverage - needs this step after `flutter pub get` and before
   the build step, or Android builds fail with a missing mipmap/ic_launcher
-  resource.
+  or drawable/ic_notification resource.
 inputs:
   platform:
     description: >-
@@ -32,6 +33,7 @@ runs:
             cp pubspec.yaml /tmp/flutter_launcher_icons.yaml
             yq eval -i 'del(.flutter_launcher_icons.web)' /tmp/flutter_launcher_icons.yaml
             dart run flutter_launcher_icons -f /tmp/flutter_launcher_icons.yaml
+            dart run tool/generate_notification_icon.dart
             ;;
           web)
             cp pubspec.yaml /tmp/flutter_launcher_icons.yaml
@@ -40,5 +42,6 @@ runs:
             ;;
           *)
             dart run flutter_launcher_icons
+            dart run tool/generate_notification_icon.dart
             ;;
         esac
