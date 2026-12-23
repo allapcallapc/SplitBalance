@@ -40,12 +40,6 @@ void main() {
   if (decoded == null) _fail('$_logoPath is not a valid PNG.');
 
   final mask = _buildMask(decoded);
-  final covered = mask.where((v) => v == 1).length;
-  if (covered == 0) _fail('$_logoPath is fully transparent.');
-  if (covered > _work * _work * 0.95) {
-    _fail('$_logoPath needs a transparent background, otherwise the '
-        'notification icon is a solid square.');
-  }
 
   for (final MapEntry(key: density, value: size) in _sizes.entries) {
     final file = File('$_resPath/drawable-$density/ic_notification.png');
@@ -78,12 +72,39 @@ Uint8List _buildMask(img.Image logo) {
     }
   }
 
+  _checkBackground(shape);
+
   final cleanRibbon = _smooth(ribbon);
   final nearRibbon = _dilate(cleanRibbon, _gap);
   for (var i = 0; i < shape.length; i++) {
     if (nearRibbon[i] == 1) shape[i] = cleanRibbon[i];
   }
   return _smooth(shape);
+}
+
+/// Rejects logos whose silhouette would be a (rounded) rectangle. Must run on
+/// the raw shape, since cutting the ribbon gap hides an opaque background.
+void _checkBackground(Uint8List shape) {
+  final opaque = shape.where((v) => v == 1).length;
+  if (opaque == 0) _fail('$_logoPath is fully transparent.');
+  final (:left, :top, :right, :bottom) = _bounds(shape);
+  if (opaque > (right - left) * (bottom - top) * 0.9) {
+    _fail('$_logoPath needs a transparent background, otherwise the '
+        'notification icon is a solid block.');
+  }
+}
+
+/// Bounding box of the opaque part of [mask]; right and bottom are exclusive.
+({int left, int top, int right, int bottom}) _bounds(Uint8List mask) {
+  var left = _work, top = _work, right = 0, bottom = 0;
+  for (var i = 0; i < mask.length; i++) {
+    if (mask[i] == 0) continue;
+    left = min(left, i % _work);
+    right = max(right, i % _work + 1);
+    top = min(top, i ~/ _work);
+    bottom = max(bottom, i ~/ _work + 1);
+  }
+  return (left: left, top: top, right: right, bottom: bottom);
 }
 
 /// Majority filter that removes specks and jagged edges.
@@ -126,14 +147,7 @@ Uint8List _dilate(Uint8List mask, int radius) {
 /// Crops the mask to its content and centers it in a [size]-square white icon,
 /// using the average coverage of each output pixel as its alpha.
 img.Image _render(Uint8List mask, int size) {
-  var left = _work, top = _work, right = 0, bottom = 0;
-  for (var i = 0; i < mask.length; i++) {
-    if (mask[i] == 0) continue;
-    left = min(left, i % _work);
-    right = max(right, i % _work + 1);
-    top = min(top, i ~/ _work);
-    bottom = max(bottom, i ~/ _work + 1);
-  }
+  final (:left, :top, :right, :bottom) = _bounds(mask);
   final scale = max(right - left, bottom - top) / (size * _fill);
   final originX = (left + right) / 2 - size * scale / 2;
   final originY = (top + bottom) / 2 - size * scale / 2;
