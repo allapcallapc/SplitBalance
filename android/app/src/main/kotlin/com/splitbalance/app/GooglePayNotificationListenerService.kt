@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -315,7 +316,10 @@ class GooglePayNotificationListenerService : NotificationListenerService() {
         val noPendingIntent = PendingIntent.getBroadcast(this, notificationId + 2, noIntent, flags)
 
         val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            // Android only uses the small icon's alpha channel, so this is a
+            // white silhouette of the logo; the large icon is in full color.
+            .setSmallIcon(R.drawable.ic_notification)
+            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             .setContentTitle("New payment detected")
             .setContentText(preview)
             .setStyle(NotificationCompat.BigTextStyle().bigText(preview))

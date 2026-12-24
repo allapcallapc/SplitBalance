@@ -99,6 +99,17 @@ jacoco {
     toolVersion = "0.8.12"
 }
 
+// Robolectric loads app classes through its own class loader, without a code
+// source location. JaCoCo skips such classes by default, which would report code
+// only reached by Robolectric tests as uncovered. jdk.internal has to be excluded
+// because JaCoCo can't instrument those classes.
+tasks.withType<Test>().configureEach {
+    configure<JacocoTaskExtension> {
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
+}
+
 // Codecov only ever saw Flutter/Dart coverage (from `flutter test --coverage`) - this
 // module's Kotlin unit tests ran in CI but produced no coverage data anyone uploaded,
 // so PRs that only touched Kotlin showed "no coverage data" on Codecov even with new

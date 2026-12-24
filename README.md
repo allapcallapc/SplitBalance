@@ -26,9 +26,12 @@ The app icon is generated from `assets/logo.png` using [flutter_launcher_icons](
 
 CI runs `dart run flutter_launcher_icons` as part of every web/APK build (see `.github/workflows/deploy.yml`, `deploy-main.yml`, `deploy-pr-preview.yml`, and `release-apk.yml`), so shipped builds always reflect the current `assets/logo.png`. The generated files under `android/app/src/main/res/mipmap-*` and `web/icons`/`web/favicon.png` are build output, not a source of truth, so they're gitignored rather than committed.
 
-To update the icon, replace `assets/logo.png` with a new square image (1024x1024 recommended) and commit it - no other steps required for CI/shipped builds. For local development you need to generate the platform icon files once yourself (after cloning, and again whenever you change `assets/logo.png`), since Android builds fail without a real `ic_launcher.png` in each `mipmap-*` folder:
+To update the icon, replace `assets/logo.png` with a new square image (1024x1024 recommended) and commit it - no other steps required for CI/shipped builds. For local development you need to generate the platform icon files once yourself (after cloning, and again whenever you change `assets/logo.png`), since Android builds fail without these files:
 
 ```
 flutter pub get
 dart run flutter_launcher_icons
+dart run tool/generate_notification_icon.dart
 ```
+
+The second script generates the Android notification small icon (`android/app/src/main/res/drawable-*/ic_notification.png`), also gitignored and generated in CI. Android ignores color in that icon, so the script turns the logo into a white silhouette, which means the logo needs a transparent background.

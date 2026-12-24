@@ -26,6 +26,8 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^3.0.0
   flutter_launcher_icons: ^0.13.1
+  # Only used by tool/generate_notification_icon.dart.
+  image: ^4.0.0
   # Only used by tool/migrate_from_csv.dart (one-off Drive -> Supabase
   # data migration) - not a runtime dependency of the app.
   csv: ^5.0.2
